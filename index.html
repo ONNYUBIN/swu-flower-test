@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>[서랑제 부스] 삼각숲 꽃 요정 테스트</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f7f1eb;
+            font-family: 'Malgun Gothic', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 500px; /* 모바일 및 태블릿 거치 환경에 최적화된 너비 */
+            height: 100vh; 
+            max-height: 700px; 
+            background: #fff;
+            border: 4px solid #b7094c;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* 스마트폰 화면 높이가 너무 작을 때 상하단 잘림 방지 */
+        @media (max-height: 650px) {
+            #game-container { height: 100vh; max-height: none; border-radius: 0; border: none; }
+        }
+
+        .center-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #b7094c;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        #top-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+            border-bottom: 2px dashed #eee;
+            padding-bottom: 8px;
+        }
+
+        #question-box {
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin: 15px 0;
+            color: #111;
+        }
+
+        #situation-sub {
+            font-size: 13px;
+            color: #b7094c;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        #choices-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-grow: 1;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #fff;
+            color: #333;
+            border: 1px solid #ccc;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            -webkit-tap-highlight-color: transparent; /* 모바일 터치 하이라이트 제거 */
+        }
+
+        .btn:hover, .btn:active {
+            background: #fff5f7;
+            border-color: #b7094c;
+            color: #b7094c;
+        }
+
+        .start-btn {
+            background: #b7094c;
+            color: #fff;
+            padding: 14px 35px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .start-btn:hover {
+            background: #a01a58;
+        }
+
+        #nav-box {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .nav-btn {
+            background: #f4f4f4;
+            color: #666;
+            border: 1px solid #ddd;
+            padding: 8px 14px;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            background: #e2e2e2;
+        }
+
+        .result-card {
+            background: #faf6f0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #b7094c;
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #444;
+            margin-top: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .promo-box {
+            width: 100%;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f3 100%);
+            border: 2px dashed #b7094c;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 12px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .promo-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #b7094c;
+            margin-bottom: 4px;
+        }
+
+        .promo-info {
+            font-size: 13px;
+            font-weight: bold;
+            color: #2b2d42;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="start-screen" class="center-screen">
+        <div style="font-size: 50px; margin-bottom: 10px;">🌸</div>
+        <div class="title">삼각숲 꽃 요정 성향 테스트</div>
+        <div class="description">
+            서울여자대학교 삼각숲에 오신 것을 환영합니다!<br>
+            몇 가지 상황 속 질문을 통해 당신의 성향과 가장 닮은<br>
+            <strong>당신의 꽃 요정</strong>을 찾아 드립니다.
+        </div>
+        <button class="start-btn" onclick="startTest()">테스트 시작하기</button>
+    </div>
+
+    <div id="test-screen" style="display: none; height: 100%; flex-direction: column;">
+        <div id="top-info">
+            <span>서랑제 기획 부스</span>
+            <span id="progress-text">질문 1 / 3</span>
+        </div>
+        
+        <div id="question-box">
+            <div id="q-title">질문 제목</div>
+            <div id="situation-sub">현재 단계</div>
+        </div>
+        
+        <div id="choices-box"></div>
+
+        <div id="nav-box">
+            <button class="nav-btn" onclick="goBack()">⬅️ 뒤로 가기</button>
+            <button class="nav-btn" onclick="resetTest()">🔄 처음으로</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="center-screen" style="display: none;">
+        <div style="font-size: 45px;" id="result-emoji">🌹</div>
+        <div class="title" style="margin-top: 5px; font-size: 20px;">당신은 <span id="result-name" style="color:#b7094c;">[꽃 이름]</span> 입니다!</div>
+        
+        <div id="result-desc" class="result-card">결과 해설 영역</div>
+        
+        <div class="promo-box">
+            <div class="promo-title">🎬 삼각숲 꽃 요정들의 진짜 이야기가 궁금하다면?</div>
+            <div class="promo-info">
+                📍 장소: 서울여자대학교 만주벌판<br>
+                📅 일시: 2026. 05. 21 (목) 19:50 ~ 20:15
+            </div>
+        </div>
+
+        <button class="start-btn" onclick="resetTest()" style="margin-top: 15px; padding: 10px 30px; font-size:13px;">다시 하기</button>
+    </div>
+</div>
+
+<script>
+    const branchQuestions = [
+        {
+            // Q1
+            mainTitle: "Q1. 공포스러운 공간에 떨어졌다. 어떻게 반응할 것인가?",
+            step1: {
+                sub: "💡 먼저 나였다면? 하게될 반응을 선택해 주세요!",
+                choices: [
+                    { text: "😱 너무 무서워! 일단 소리부터 지른다.", nextStep: "scream" },
+                    { text: "🤫 무서워서 입이 안 떨어진다. 아무 말도 하지 못한다.", nextStep: "silent" }
+                ]
+            },
+            step2: {
+                scream: {
+                    sub: "👉 소리를 지르고 보니 옆에 [꽹과리]가 있다. 어떡하지?",
+                    choices: [
+                        { text: "🔨 꽹과리를 번쩍 들어서 앞에 있는 사람 머리를 사정없이 때린다.", type: "해바라기" },
+                        { text: "⚡ 귀신도 결국 파동이다! 꽹과리를 격렬하게 쳐서 파동을 상쇄시킨다.", type: "제비꽃" },
+                        { text: "🎵 신명 나게 굿거리 장단을 쳐서 귀신이랑 절친을 먹는다.", type: "장미" }
+                    ]
+                },
+                silent: {
+                    sub: "👉 조용히 주위를 둘러보니 옆에 [장구]가 있다. 어떡하지?",
+                    choices: [
+                        { text: "🥁 장구로 자진모리장단을 연주하며 무서움을 달래본다.", type: "백합" },
+                        { text: "🔥 생존이 먼저다! 장구에 불을 붙여 따뜻한 땔감으로 요긴하게 쓴다.", type: "나팔꽃" }
+                    ]
+                }
+            }
+        },
+        {
+            // Q2
+            mainTitle: "Q2. MT에 간 당신. 아는 사람이 한 명도 없다. 어떻게 하지?",
+            step1: {
+                sub: "💡 낯선 사람 가득한 방, 당신은 보통 어떻게 행동하나요?",
+                choices: [
+                    { text: "🔥 가만히 있을 순 없지! 어떻게든 관심을 끌어서 친구를 사귄다.", nextStep: "active" },
+                    { text: "🧱 어색해 죽겠다... 그냥 조용히 벽에 붙어 있는다.", nextStep: "passive" }
+                ]
+            },
+            step2: {
+                active: {
+                    sub: "👉 관심을 끌기로 결심한 당신, 구체적으로 취할 행동은?",
+                    choices: [
+                        { text: "🪘 관심을 끄는 데는 역시 타악기! 시끄럽게 꽹과리를 두드려 시선을 강탈한다.", type: "해바라기" },
+                        { text: "📖 '선착순 5명에게 제 연구논문을 증정합니다!'라며 지성미를 뽐낸다.", type: "제비꽃" },
+                        { text: "🔨 들고 있는 도구로 앞에 있는 사람을 쳐서 아예 말을 못 하게 만든다(?).", type: "장미" }
+                    ]
+                },
+                passive: {
+                    sub: "👉 숨죽이고 벽에 붙어 있던 당신에게 돌발 상황이 생겼다!",
+                    choices: [
+                        { text: "🌐 갑자기 외국인이 다가와서 말을 걸기 시작했다! (새로운 환경에 우아하게 적응하기)", type: "백합" },
+                        { text: "👑 '난 퀸이니까.' 가만히 도도하게 있어도 알아서 친구들이 줄을 설 것이다.", type: "나팔꽃" }
+                    ]
+                }
+            }
+        },
+        {
+            // Q3
+            mainTitle: "Q3. 야간 작업 중 학교가 정전되었다. 저쪽에 누군가 있는 것 같다. 당신의 선택은?",
+            step1: {
+                sub: "💡 복도 끝 희미한 실루엣을 발견한 순간, 당신의 행동은?",
+                choices: [
+                    { text: "🔦 정면 돌파! 한 손에 꽹과리, 다른 손에 폰 후레시를 들고 정체 확인하러 다가간다.", nextStep: "approach" },
+                    { text: "🏃‍♂️ 일단 살고 보자! 반대쪽을 향해 냅다 도망친다.", nextStep: "run" }
+                ]
+            },
+            step2: {
+                approach: {
+                    sub: "👉 저 녀석 정체가 뭘까? 가까이 다가가며 당신이 취할 액션은?",
+                    choices: [
+                        { text: "🕺 아무리 봐도 귀신같지만... '귀신도 내 친구! 같이 신나게 탈춤 추자!'라며 다가간다.", type: "해바라기" },
+                        { text: "🔍 아주 귀중한 연구 대상이군! 당장 연구실로 데려가기 위해 잡으러 돌진한다.", type: "제비꽃" },
+                        { text: "🙏 일단 경건하게 마음을 가다듬고 우렁차게 '야곱의 축복'을 부르며 전진한다.", type: "장미" }
+                    ]
+                },
+                run: {
+                    sub: "👉 헉, 도망치는데 뒤에서 누군가 나를 바짝 따라오는 것 같다! 어떡하지?",
+                    choices: [
+                        { text: "🤝 에라 모르겠다, 뒤돌아서 악수를 청하며 'New friend?'라고 외친다.", type: "백합" },
+                        { text: "😎 퀸의 기개로 이겨내려 했으나 너무 무서운 나머지 결국 꽹과리를 사수해 들고 튄다.", type: "나팔꽃" }
+                    ]
+                }
+            }
+        }
+    ];
+
+    const resultsData = {
+        "해바라기": { emoji: "🌻", desc: "강렬한 햇빛이 내리쬐는 한여름에 만개하는 당신. 여름을 닮은 당신은 어디서든 밝은 열정과 에너지로 주변 사람들을 끌어당기는 타입이에요. 항상 태양을 향해 고개를 드는 해바라기처럼, 어떤 상황에서도 긍정적인 방향을 잃지 않네요!" },
+        "제비꽃": { emoji: "🪻", desc: "눈이 채 녹기도 전, 이른 봄에 가장 먼저 피어나는 당신. 강한 생존력을 지닌 제비꽃처럼 언제나 열정적이고 재빠르게 일을 해나가는 타입이에요. 방대한 지식과 빠른 실행력을 동시에 갖춘 모습이 꼭 과기융 학생 같아요! 남들보다 한발 앞서 나가는 것, 그게 바로 당신의 강점이에요." },
+        "백합": { emoji: "🤍", desc: "국경을 넘어 전 세계 온대 지역에 고루 분포하며, 어느 환경에서도 우아하게 적응하는 꽃이에요. 따뜻한 초여름에 피어나는 당신은 백합처럼 어디서든 자연스럽게 스며들고, 품위 있게 자리를 잡아요. 새로운 환경을 두려워하기보다 즐기는 당신! 교환학생이 잘 어울리네요." },
+        "나팔꽃": { emoji: "🖤", desc: "따뜻한 여름부터 선선한 초가을까지, 길고 꾸준하게 피어나는 당신. 필요한 순간에 가장 빛나는 모습을 보여주는 타입으로, 어떤 무대에서도 중심을 잃지 않는 단단한 사람이에요. 존재만으로도 분위기를 압도하는 당신!" },
+        "장미": { emoji: "🌹", desc: "품종에 따라 완전히 다른 색과 향을 내어, 하나의 단어로 정의하기 힘든 당신. 봄부터 초여름, 그리고 가을까지도 만개하는 장미처럼 당신은 어느 계절에나 존재감을 발휘해요. 아직 미지의 세계를 걷고 있는 만큼, 어딘지 모르게 미스터리하고 신비로운 매력이 있죠." }
+    };
+
+    let currentQIndex = 0; 
+    let currentStep = 1;   
+    let selectedBranch = ""; 
+    let historyStack = []; 
+
+    function startTest() {
+        currentQIndex = 0;
+        currentStep = 1;
+        selectedBranch = "";
+        historyStack = [];
+        
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "none";
+        document.getElementById("test-screen").style.display = "flex"; 
+        renderScreen();
+    }
+
+    function renderScreen() {
+        const qData = branchQuestions[currentQIndex];
+        document.getElementById("progress-text").innerText = `질문 ${currentQIndex + 1} / 3 (단계 ${currentStep})`;
+        document.getElementById("q-title").innerText = qData.mainTitle;
+
+        const choicesBox = document.getElementById("choices-box");
+        choicesBox.innerHTML = "";
+
+        if (currentStep === 1) {
+            document.getElementById("situation-sub").innerText = qData.step1.sub;
+            qData.step1.choices.forEach(choice => {
+                const button = document.createElement("button");
+                button.className = "btn";
+                button.innerText = choice.text;
+                button.onclick = () => selectStep1(choice.nextStep);
+                choicesBox.appendChild(button);
+            });
+        } else {
+            const branchData = qData.step2[selectedBranch];
+            document.getElementById("situation-sub").innerText = branchData.sub;
+            branchData.choices.forEach(choice => {
+                const button = document.createElement("button");
+                button.className = "btn";
+                button.innerText = choice.text;
+                button.onclick = () => selectStep2(choice.type);
+                choicesBox.appendChild(button);
+            });
+        }
+
+        const backBtn = document.querySelector(".nav-btn");
+        if (currentQIndex === 0 && currentStep === 1) {
+            backBtn.style.visibility = "hidden";
+        } else {
+            backBtn.style.visibility = "visible";
+        }
+    }
+
+    function selectStep1(nextStep) {
+        historyStack.push({ qIndex: currentQIndex, step: 1, branch: selectedBranch, typeChosen: null });
+        selectedBranch = nextStep;
+        currentStep = 2;
+        renderScreen();
+    }
+
+    function selectStep2(type) {
+        historyStack.push({ qIndex: currentQIndex, step: 2, branch: selectedBranch, typeChosen: type });
+        if (currentQIndex < branchQuestions.length - 1) {
+            currentQIndex++;
+            currentStep = 1;
+            selectedBranch = "";
+            renderScreen();
+        } else {
+            showResult();
+        }
+    }
+
+    function goBack() {
+        if (historyStack.length > 0) {
+            const lastState = historyStack.pop();
+            currentQIndex = lastState.qIndex;
+            currentStep = lastState.step;
+            selectedBranch = lastState.branch;
+            renderScreen();
+        }
+    }
+
+    function resetTest() {
+        document.getElementById("test-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "none";
+        document.getElementById("start-screen").style.display = "flex";
+    }
+
+    function showResult() {
+        document.getElementById("test-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "flex";
+
+        let finalScore = { "해바라기": 0, "제비꽃": 0, "백합": 0, "나팔꽃": 0, "장미": 0 };
+        
+        // 정밀 필터링: step이 2일 때 유저가 직접 선택한 진짜 성향(꽃) 데이터만 온전하게 정산
+        historyStack.forEach(state => {
+            if (state.step === 2 && state.typeChosen) {
+                finalScore[state.typeChosen]++;
+            }
+        });
+
+        // 최고 점수 계산
+        let maxScore = 0;
+        for (let type in finalScore) {
+            if (finalScore[type] > maxScore) {
+                maxScore = finalScore[type];
+            }
+        }
+
+        // 공동 1위 후보 배열 추출 (1:1:1 상태 필터링)
+        let coWinners = [];
+        for (let type in finalScore) {
+            if (finalScore[type] === maxScore) {
+                coWinners.push(type);
+            }
+        }
+
+        let maxType = "";
+        
+        // 동점 후보가 2명 이상 발생(1:1:1 등)했을 때의 우선순위 보정 밸런싱
+        if (coWinners.length > 1) {
+            // 규칙 1: 동점 후보군 중에 극의 주인공 성향인 '장미'가 있다면 확정 우선 매칭
+            if (coWinners.includes("장미")) {
+                maxType = "장미";
+            } else {
+                // 규칙 2: 장미가 없는 동점 상황이라면 동점자들 중 순수하게 랜덤 매칭 처리
+                const randomIndex = Math.floor(Math.random() * coWinners.length);
+                maxType = coWinners[randomIndex];
+            }
+        } else {
+            // 단독 1위일 때는 정상 노출
+            maxType = coWinners[0];
+        }
+
+        const finalResult = resultsData[maxType];
+        document.getElementById("result-emoji").innerText = finalResult.emoji;
+        document.getElementById("result-name").innerText = maxType;
+        document.getElementById("result-desc").innerText = finalResult.desc;
+    }
+</script>
+</body>
+</html>
